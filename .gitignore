@@ -1,0 +1,17 @@
+# Secrets / credentials — never commit
+*.env
+.env*
+credentials*.json
+*secret*
+*token*
+
+# Local data
+*.db
+*.sqlite
+cv.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
