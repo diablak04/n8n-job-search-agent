@@ -1,773 +1,737 @@
 {
-    "name":  "Job Agent: Scraper \u0026 CV Tailor +Useme",
-    "nodes":  [
-                  {
-                      "parameters":  {
-                                         "operation":  "executeQuery",
-                                         "allowExpressions":  true,
-                                         "queryExpression":  "=INSERT OR REPLACE INTO jobs (id, title, company, url, match_score, match_reason, status)\nVALUES (\u0027{{ ($(\u0027Parse Gemini Match\u0027).item.json.id || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027,\n        \u0027{{ ($(\u0027Parse Gemini Match\u0027).item.json.title || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027,\n        \u0027{{ ($(\u0027Parse Gemini Match\u0027).item.json.company || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027,\n        \u0027{{ ($(\u0027Parse Gemini Match\u0027).item.json.url || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027,\n        {{ $(\u0027Parse Gemini Match\u0027).item.json.score || 0 }},\n        \u0027{{ ($(\u0027Parse Gemini Match\u0027).item.json.reason || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027,\n        \u0027{{ $json.status || ($(\u0027Parse Gemini Match\u0027).item.json.score \u003e= 50 ? \"matched\" : \"rejected\") }}\u0027);",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-sqlite3.sqliteNode",
-                      "typeVersion":  2,
-                      "position":  [
-                                       288,
-                                       1120
-                                   ],
-                      "id":  "7944d037-e8c5-450f-ada7-847407929c55",
-                      "name":  "3",
-                      "credentials":  {
-                                          "sqliteCredentialsApi":  {
-                                                                       "id":  "lhyE2TIrdn35p6Ug",
-                                                                       "name":  "SQLite Database account"
-                                                                   }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "operation":  "executeQuery",
-                                         "allowExpressions":  true,
-                                         "queryExpression":  "=UPDATE jobs SET status = \u0027sent\u0027 WHERE id = \u0027{{ ($(\u0027score\u003e=50\u0027).item.json.id || \"\").replace(/\u0027/g, \"\u0027\u0027\") }}\u0027;",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-sqlite3.sqliteNode",
-                      "typeVersion":  2,
-                      "position":  [
-                                       1008,
-                                       880
-                                   ],
-                      "id":  "eea33b72-3a7f-49ac-9d37-effe20e45f66",
-                      "name":  "SQLite: Mark Sent",
-                      "credentials":  {
-                                          "sqliteCredentialsApi":  {
-                                                                       "id":  "lhyE2TIrdn35p6Ug",
-                                                                       "name":  "SQLite Database account"
-                                                                   }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "promptType":  "define",
-                                         "text":  "= PROFIL KANDYDATA (Na podstawie CV):\n- Imię i Nazwisko: Wiktor Makowski\n- Stanowisko docelowe: Junior AI Engineer, Junior AI Automation Developer, Junior DevOps Engineer, Junior Python Developer, Junior IT System Administrator, Network Support.\n- Kompetencje techniczne:\n  * AI \u0026 Automation: Projektowanie autonomicznych potoków agentowych w n8n, Google Gemini API, systemy wieloagentowe, zaawansowany prompt engineering, integracje API. Wizja komputerowa (YOLOv10/11), przygotowywanie i optymalizacja zbiorów danych. Lokalne LLM i Whisper (integracja przez REST API).\n  * Chmura i Infrastruktura: Zaawansowana obsługa CLI Linux (Ubuntu), orkiestracja kontenerów (Docker, Portainer, podstawy Kubernetes), administrowanie Windows Server \u0026 Active Directory. Prowadzenie własnego domowego serwera (homelab).\n  * Programowanie: Python, C++ (programowanie obiektowe OOP, wzorce projektowe), kontrola wersji Git (GitHub, GitLab), tworzenie aplikacji webowych (Flask, JavaScript).\n  * Sieci i Bazy Danych: Znajomość stosu TCP/IP, konfiguracja Cisco (CCNA), zapytania SQL, Oracle Data Modeler, techniki OSINT.\n\nOFERTA PRACY:\n- Stanowisko: {{ $json.title }}\n- Firma: {{ $json.company }}\n- Wymagane umiejętności/Słowa kluczowe: {{ $json.skills }}\n- Lokalizacja: {{ $json.location }}\n\nZadanie:\nPorównaj wymagania oferty pracy z kompetencjami kandydata. Oceń w skali 0-100, jak dobrze kandydat pasuje do tego stanowiska.\nBądź BARDZO krytyczny i selektywny. Odrzucaj stanowiska, które nie odpowiadają profilowi technicznemu kandydata.\n\nZASADY PUNKTACJI (BARDZO WAŻNE):\n1. Stanowisko musi być ściśle techniczne i powiązane z kompetencjami kandydata:\n   * Stanowiska wysoko punktowane (\u003e=50): Junior AI Engineer, AI Automation Developer, n8n/Make Automation Specialist, Junior Python Developer, Junior DevOps/Cloud Engineer, Junior SysAdmin/Linux Administrator, Junior QA/Tester automatyzujący, Support IT poziomu 2. Akceptowane sa rowniez role na poziomie Mid/Regular (ale NIE Senior) w specjalizacjach kandydata (Python, AI/Automation, DevOps, Linux/SysAdmin, QA) - takie tez oceniaj wysoko (\u003e=50).\n   * Stanowiska bezwzględnie odrzucane (ocena \u003c 30): Wszystkie role nietechniczne, rola \"Business Expert\", \"Product Owner\", Project Manager, Scrum Master, analityk biznesowy (Business Analyst), analityk finansowy, marketing, sprzedaż, HR, obsługa klienta, prace biurowe. Nawet jeśli w opisie pojawia się słowo \"AI\" lub \"automatyzacja\" w kontekście biznesowym/użytkowym, kandydat szuka pracy jako programista/inżynier wdrożeniowy IT.\n2. Jeśli rola wymaga poziomu Senior lub wieloletniego doświadczenia komercyjnego (Senior, Lead, Principal, Architect) - ocena MUSI wynosić poniżej 40 punktów, ze względu na to, że kandydat jest studentem.\n3. Im większa zgodność kluczowych technologii (Python, n8n, Docker, Linux) z wymaganiami roli Junior/Intern, tym wyższa ocena.\n4. Jeśli lista wymaganych umiejętności jest pusta lub bardzo uboga (np. dostępny jest tylko sam tytuł stanowiska), oceniaj KONSERWATYWNIE wyłącznie na podstawie tytułu i NIE przyznawaj oceny \u003e=50 bez wyraźnych, technicznych przesłanek w samym tytule.\n\nZwróć odpowiedź w czystym formacie JSON o strukturze:\n{\n  \"id\": \"{{ $json.id }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"company\": \"{{ $json.company }}\",\n  \"url\": \"{{ $json.url }}\",\n  \"score\": \u003cliczba od 0 do 100\u003e,\n  \"reason\": \"\u003ckrótkie uzasadnienie po polsku\u003e\"\n}"
-                                     },
-                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
-                      "typeVersion":  1.4,
-                      "position":  [
-                                       -32,
-                                       1184
-                                   ],
-                      "id":  "786bac40-2b4c-42c9-8030-0c09e0927a56",
-                      "name":  "Gemini: Matcher1",
-                      "retryOnFail":  true,
-                      "maxTries":  3,
-                      "waitBetweenTries":  5000,
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=n8n\u0026location=Poland",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "User-Agent",
-                                                                                         "value":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "58bcd570-a7ee-447c-8d61-d721817d5f48",
-                      "name":  "HTTP: Fetch LinkedIn",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -256,
-                                       656
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "http://pracuj-scraper-proxy:5001/scrape",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "8116e005-58d6-4f42-9d1c-e1fe1170046e",
-                      "name":  "HTTP: Fetch PracujPL",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -432,
-                                       656
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "jsCode":  "const out = [];\nfor (const item of $input.all()) {\n  const src = item.json || {};\n  let data = null;\n\n  // 1) Obiekt juz sparsowany (jsonOutput) w jednym z typowych miejsc.\n  for (const c of [src, src.content, src.output, src.message, src.json]) {\n    if (c \u0026\u0026 typeof c === \u0027object\u0027 \u0026\u0026 c.score !== undefined \u0026\u0026 c.title) { data = c; break; }\n  }\n\n  // 2) Surowy tekst JSON w jednym z typowych miejsc.\n  if (!data) {\n    const texts = [src.text, typeof src.content === \u0027string\u0027 ? src.content : null, typeof src.output === \u0027string\u0027 ? src.output : null, src.content?.parts?.[0]?.text, src.candidates?.[0]?.content?.parts?.[0]?.text, typeof src.message?.content === \u0027string\u0027 ? src.message.content : null];\n    for (const t of texts) {\n      if (typeof t === \u0027string\u0027 \u0026\u0026 t.trim()) {\n        try {\n          const parsed = JSON.parse(t.replace(/```json|```/g, \u0027\u0027).trim());\n          if (parsed \u0026\u0026 parsed.score !== undefined) { data = parsed; break; }\n        } catch (e) {}\n      }\n    }\n  }\n\n  if (!data) {\n    console.log(\u0027Parse: brak oceny (score) w wyniku Gemini - prawdopodobnie blad/przeciazenie modelu lub zla nazwa modelu. Podglad wyniku:\u0027, JSON.stringify(src).slice(0, 400));\n    continue;\n  }\n\n  const score = Number(data.score);\n  if (!data.id || !data.title || !data.company || Number.isNaN(score)) {\n    console.log(\u0027Parse: pomijam niekompletny item:\u0027, JSON.stringify(data).slice(0, 400));\n    continue;\n  }\n  data.score = score;\n  out.push({ json: data });\n}\nreturn out;"
-                                     },
-                      "type":  "n8n-nodes-base.code",
-                      "typeVersion":  2,
-                      "position":  [
-                                       96,
-                                       896
-                                   ],
-                      "id":  "adbc1d50-b7df-4dc6-aac9-34d6c8d14d28",
-                      "name":  "Parse Gemini Match"
-                  },
-                  {
-                      "parameters":  {
-                                         "operation":  "executeQuery",
-                                         "query":  "SELECT id FROM jobs;",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-sqlite3.sqliteNode",
-                      "typeVersion":  2,
-                      "position":  [
-                                       -944,
-                                       656
-                                   ],
-                      "id":  "db381f63-85dd-4585-b5e1-6efe39ee1780",
-                      "name":  "SQLite: Get Jobs",
-                      "alwaysOutputData":  true,
-                      "credentials":  {
-                                          "sqliteCredentialsApi":  {
-                                                                       "id":  "lhyE2TIrdn35p6Ug",
-                                                                       "name":  "SQLite Database account"
-                                                                   }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "conditions":  {
-                                                            "options":  {
-                                                                            "caseSensitive":  true,
-                                                                            "leftValue":  "",
-                                                                            "typeValidation":  "strict",
-                                                                            "version":  3
-                                                                        },
-                                                            "conditions":  [
-                                                                               {
-                                                                                   "id":  "3a966992-cae7-447c-b09b-abacda087df6",
-                                                                                   "leftValue":  "={{ $json.score }}",
-                                                                                   "rightValue":  40,
-                                                                                   "operator":  {
-                                                                                                    "type":  "number",
-                                                                                                    "operation":  "gte"
-                                                                                                }
-                                                                               }
-                                                                           ],
-                                                            "combinator":  "and"
-                                                        },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-base.if",
-                      "typeVersion":  2.3,
-                      "position":  [
-                                       240,
-                                       704
-                                   ],
-                      "id":  "e9e01a15-04f5-4a29-8b1b-3a4d9e71ac68",
-                      "name":  "score\u003e=50"
-                  },
-                  {
-                      "parameters":  {
-                                         "operation":  "executeQuery",
-                                         "query":  "CREATE TABLE IF NOT EXISTS jobs (                                                                                                                                                                                       \n        id TEXT PRIMARY KEY,                                                                                                                                                                                                \n        title TEXT NOT NULL,                                                                                                                                                                                                \n        company TEXT NOT NULL,                                                                                                                                                                                              \n        url TEXT NOT NULL,                                                                                                                                                                                                  \n        match_score INTEGER,                                                                                                                                                                                                \n        match_reason TEXT,                                                                                                                                                                                                  \n        status TEXT DEFAULT \u0027new\u0027,                                                                                                                                                                                          \n        created_at DATETIME DEFAULT CURRENT_TIMESTAMP                                                                                                                                                                       \n    );                                                 ",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-sqlite3.sqliteNode",
-                      "typeVersion":  2,
-                      "position":  [
-                                       -1168,
-                                       768
-                                   ],
-                      "id":  "66c18919-a9cf-4c6e-bf2b-f56cbb44373d",
-                      "name":  "Execute a SQL query",
-                      "credentials":  {
-                                          "sqliteCredentialsApi":  {
-                                                                       "id":  "lhyE2TIrdn35p6Ug",
-                                                                       "name":  "SQLite Database account"
-                                                                   }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "fromEmail":  "YOUR_BOT_EMAIL@example.com",
-                                         "toEmail":  "YOUR_BOT_EMAIL@example.com",
-                                         "subject":  "=Oferta do zgłoszenia: {{ $(\u0027score\u003e=50\u0027).item.json.title }} ({{ $(\u0027score\u003e=50\u0027).item.json.company }})",
-                                         "emailFormat":  "html",
-                                         "html":  "=Cześć! Znalazłem dopasowaną ofertę — aplikuj ręcznie przez poniższy link (portale blokują automat, więc finalne kliknięcie jest po Twojej stronie).\u003cbr\u003e\u003cbr\u003e\u003cb\u003e▶ OFERTA\u003c/b\u003e\u003cbr\u003e\u003cb\u003eStanowisko:\u003c/b\u003e {{ $(\u0027score\u003e=50\u0027).item.json.title }}\u003cbr\u003e\u003cb\u003eFirma:\u003c/b\u003e {{ $(\u0027score\u003e=50\u0027).item.json.company }}\u003cbr\u003e\u003cb\u003eDopasowanie:\u003c/b\u003e {{ $(\u0027score\u003e=50\u0027).item.json.score }}%\u003cbr\u003e\u003cb\u003ePowód:\u003c/b\u003e {{ $(\u0027score\u003e=50\u0027).item.json.reason }}\u003cbr\u003e\u003cb\u003eLink do zgłoszenia:\u003c/b\u003e \u003ca href=\"{{ $(\u0027score\u003e=50\u0027).item.json.url }}\"\u003e{{ $(\u0027score\u003e=50\u0027).item.json.url }}\u003c/a\u003e\u003cbr\u003e\u003cbr\u003e\u003cb\u003e▶ DANE DO WKLEJENIA W FORMULARZ\u003c/b\u003e\u003cbr\u003eImię i nazwisko: Wiktor Makowski\u003cbr\u003eE-mail: YOUR_EMAIL@example.com\u003cbr\u003eTelefon: +48 XXX XXX XXX\u003cbr\u003eLokalizacja: Olkusz, 32-300\u003cbr\u003eLinkedIn: https://www.linkedin.com/in/wiktor4makowski/\u003cbr\u003eGitHub: https://github.com/diablak04\u003cbr\u003e\u003cbr\u003e\u003cb\u003e▶ KLAUZULA RODO (jeśli wymagana)\u003c/b\u003e\u003cbr\u003eWyrażam zgodę na przetwarzanie moich danych osobowych zawartych w niniejszym zgłoszeniu na potrzeby prowadzonego procesu rekrutacji, zgodnie z RODO (Rozporządzenie UE 2016/679).\u003cbr\u003e\u003cbr\u003e\u003cb\u003e▶ KRÓTKIE „O MNIE” (opcjonalnie)\u003c/b\u003e\u003cbr\u003eStudent IT / technik programista z doświadczeniem w automatyzacji, AI i infrastrukturze (n8n, Python, Docker, Linux). Chętnie porozmawiam o szczegółach.\u003cbr\u003e\u003cbr\u003eCV w załączniku (cv.pdf). Powodzenia! 🚀",
-                                         "options":  {
-                                                         "attachments":  "data"
-                                                     }
-                                     },
-                      "id":  "7932dad1-811c-40c9-8567-727324650bd1",
-                      "name":  "Gmail: Send CV",
-                      "type":  "n8n-nodes-base.emailSend",
-                      "typeVersion":  2.1,
-                      "position":  [
-                                       800,
-                                       928
-                                   ],
-                      "credentials":  {
-                                          "smtp":  {
-                                                       "id":  "REPLACE_WITH_SMTP_CRED",
-                                                       "name":  "SMTP account"
-                                                   }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "jsCode":  "// Deterministyczny hash (bez losowości) do stabilnych ID i deduplikacji.\nconst strHash = (s) =\u003e {\n  let h = 0;\n  for (let i = 0; i \u003c s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }\n  return Math.abs(h).toString(36);\n};\n\nlet jjitData = [];\nlet nfjData = [];\nlet pracujOffers = [];\nlet linkedinHtml = \u0027\u0027;\nlet existingRows = [];\n\n// 1. Pobranie istniejących ID z nowego kafelka bazy danych\ntry {\n  existingRows = $(\u0027SQLite: Get Jobs\u0027).all() || [];\n} catch (e) {\n  console.log(\"Could not read existing jobs from DB\");\n}\nconst existingIds = new Set(existingRows.map(r =\u003e r.json.id).filter(Boolean));\n\n// 2. Bezpieczne pobranie danych z JustJoin.it\ntry {\n  jjitData = $(\u0027HTTP: Fetch JustJoinIT\u0027).first().json.data || [];\n} catch (e) {\n  console.log(\"JustJoinIT node was not executed or failed\");\n}\n\n// 3. Bezpieczne pobranie danych z NoFluffJobs\ntry {\n  nfjData = $(\u0027HTTP: Fetch NoFluffJobs\u0027).first().json.postings || [];\n} catch (e) {\n  console.log(\"NoFluffJobs node was not executed or failed\");\n}\n\n// 3b. Bezpieczne pobranie danych z Pracuj.pl (przez lokalny proxy serwer)\ntry {\n  pracujOffers = $(\u0027HTTP: Fetch PracujPL\u0027).first().json.offers || [];\n} catch (e) {\n  console.log(\"PracujPL node was not executed or failed\");\n}\n\n// 3c. Bezpieczne pobranie danych z LinkedIn\ntry {\n  linkedinHtml = $(\u0027HTTP: Fetch LinkedIn\u0027).first().json.data || \u0027\u0027;\n} catch (e) {\n  console.log(\"LinkedIn node was not executed or failed\");\n}\n\nconst jjitResults = [];\nconst nfjResults = [];\nconst pracujResults = [];\nconst linkedinResults = [];\n\n// 4. Przetwarzanie JustJoin.it\nfor (const offer of jjitData) {\n  if (!offer.title || !offer.slug) continue;\n  const offerId = \u0027jjit_\u0027 + offer.slug;\n  if (existingIds.has(offerId)) continue;\n  const skills = (offer.requiredSkills || []).map(s =\u003e s.name).join(\u0027, \u0027);\n  jjitResults.push({\n    id: offerId,\n    title: offer.title,\n    company: offer.companyName || \u0027Unknown\u0027,\n    url: \u0027https://justjoin.it/job-offer/\u0027 + offer.slug,\n    location: offer.workplaceType + (offer.city ? \u0027, \u0027 + offer.city : \u0027\u0027),\n    skills: skills\n  });\n}\n\n// 5. Przetwarzanie NoFluffJobs\nfor (const posting of nfjData) {\n  if (!posting.title || !posting.url) continue;\n  const offerId = \u0027nfj_\u0027 + posting.id;\n  if (existingIds.has(offerId)) continue;\n  const skills = (posting.tiles?.values || []).filter(v =\u003e v.type === \u0027requirement\u0027).map(v =\u003e v.value).join(\u0027, \u0027);\n  nfjResults.push({\n    id: offerId,\n    title: posting.title,\n    company: posting.name || \u0027Unknown\u0027,\n    url: \u0027https://nofluffjobs.com/pl/job/\u0027 + posting.url,\n    location: (posting.fullyRemote ? \u0027remote\u0027 : \u0027\u0027) + (posting.location?.places?.[0]?.city ? \u0027, \u0027 + posting.location.places[0].city : \u0027\u0027),\n    skills: skills\n  });\n}\n\n// 5b. Przetwarzanie Pracuj.pl\nfor (const offer of pracujOffers) {\n  if (!offer.title || !offer.url) continue;\n  if (existingIds.has(offer.id)) continue;\n  pracujResults.push({\n    id: offer.id,\n    title: offer.title,\n    company: offer.company,\n    url: offer.url,\n    location: offer.location,\n    skills: offer.skills\n  });\n}\n\n// 5c. Przetwarzanie LinkedIn\nif (linkedinHtml) {\n  const cards = linkedinHtml.split(\u0027\u003cli\u0027);\n  for (let i = 1; i \u003c cards.length; i++) {\n    const card = cards[i];\n    const idMatch = card.match(/data-entity-urn=\"urn:li:jobPosting:(\\d+)\"/);\n    const titleMatch = card.match(/\u003ch3 class=\"base-search-card__title\"\u003e\\s*([^\u003c]+)\\s*\u003c\\/h3\u003e/);\n    const companyMatch = card.match(/\u003ch4 class=\"base-search-card__subtitle\"\u003e\\s*\u003ca[^\u003e]*\u003e\\s*([^\u003c]+)\\s*\u003c\\/a\u003e\\s*\u003c\\/h4\u003e/) || card.match(/\u003ch4 class=\"base-search-card__subtitle\"\u003e\\s*([^\u003c]+)\\s*\u003c\\/h4\u003e/);\n    const locationMatch = card.match(/\u003cspan class=\"job-search-card__location\"\u003e\\s*([^\u003c]+)\\s*\u003c\\/span\u003e/);\n    const linkMatch = card.match(/\u003ca[^\u003e]*class=\"[^\"]*base-card__full-link[^\"]*\"[^\u003e]*href=\"([^\"]+)\"/);\n    \n    if (titleMatch) {\n      const offerId = idMatch ? \u0027linkedin_\u0027 + idMatch[1] : \u0027linkedin_\u0027 + strHash((linkMatch ? linkMatch[1] : \u0027\u0027) + \u0027|\u0027 + titleMatch[1]);\n      if (existingIds.has(offerId)) continue;\n      \n      const cleanText = (str) =\u003e str ? str.replace(/\u0026amp;/g, \u0027\u0026\u0027).replace(/\u0026lt;/g, \u0027\u003c\u0027).replace(/\u0026gt;/g, \u0027\u003e\u0027).replace(/\u0026quot;/g, \u0027\"\u0027).replace(/\\s+/g, \u0027 \u0027).trim() : \u0027\u0027;\n      \n      linkedinResults.push({\n        id: offerId,\n        title: cleanText(titleMatch[1]),\n        company: companyMatch ? cleanText(companyMatch[1]) : \u0027LinkedIn Company\u0027,\n        url: linkMatch ? cleanText(linkMatch[1].split(\u0027?\u0027)[0]) : \u0027https://www.linkedin.com\u0027,\n        location: locationMatch ? cleanText(locationMatch[1]) : \u0027Poland\u0027,\n        skills: \u0027\u0027\n      });\n    }\n  }\n}\n\n// 3d. Useme (scraping HTML listingu, kilka kategorii pod profil kandydata)\nconst usemeClean = (str) =\u003e str\n  ? str.replace(/\u003c[^\u003e]+\u003e/g, \u0027 \u0027)\n       .replace(/\u0026amp;/g, \u0027\u0026\u0027).replace(/\u0026lt;/g, \u0027\u003c\u0027).replace(/\u0026gt;/g, \u0027\u003e\u0027)\n       .replace(/\u0026quot;/g, \u0027\"\u0027).replace(/\u0026#039;/g, \"\u0027\").replace(/\u0026nbsp;/g, \u0027 \u0027)\n       .replace(/\u0026#8230;/g, \u0027...\u0027).replace(/\u0026hellip;/g, \u0027...\u0027)\n       .replace(/\u0026#(\\d+);/g, (m, n) =\u003e String.fromCharCode(parseInt(n, 10)))\n       .replace(/\\s+/g, \u0027 \u0027).trim()\n  : \u0027\u0027;\n\nfunction parseUsemeHtml(html) {\n  const out = [];\n  if (!html) return out;\n  const cards = html.split(\u0027\u003carticle class=\"job\"\u0027);\n  for (let i = 1; i \u003c cards.length; i++) {\n    const card = cards[i];\n    const linkMatch = card.match(/\u003ca\\s+href=\"([^\"]+)\"\\s+class=\"[^\"]*job__title-link[^\"]*\"[^\u003e]*\u003e\\s*([\\s\\S]*?)\u003c\\/a\u003e/);\n    if (!linkMatch) continue;\n    const href = linkMatch[1];\n    const title = usemeClean(linkMatch[2]);\n    if (!title) continue;\n    const idMatch = href.match(/,(\\d+)\\/?$/);\n    const offerId = \u0027useme_\u0027 + (idMatch ? idMatch[1] : strHash(href));\n    const descMatch = card.match(/\u003cp class=\"mb-0 pb-0\"\u003e([\\s\\S]*?)\u003c\\/p\u003e/);\n    const desc = descMatch ? usemeClean(descMatch[1]) : \u0027\u0027;\n    const catMatch = card.match(/job__category[\\s\\S]*?\u003cp\u003e([\\s\\S]*?)\u003c\\/p\u003e/);\n    const category = catMatch ? usemeClean(catMatch[1]) : \u0027\u0027;\n    const authorMatch = card.match(/\u003cstrong[^\u003e]*aria-label=\"([^\"]*)\"/);\n    const company = authorMatch ? usemeClean(authorMatch[1]) : \u0027\u0027;\n    const url = href.indexOf(\u0027http\u0027) === 0 ? href : \u0027https://useme.com\u0027 + href;\n    out.push({\n      id: offerId,\n      title: title,\n      company: company || \u0027Useme (zleceniodawca)\u0027,\n      url: url,\n      location: \u0027Zdalnie (Useme)\u0027,\n      skills: (category + \u0027. \u0027 + desc).slice(0, 600)\n    });\n  }\n  return out;\n}\n\n// Trafnosc useme pod CV Wiktora (szerszy niz globalny - zlecenia techniczne)\nconst USEME_KEYWORDS = [\u0027python\u0027,\u0027c++\u0027,\u0027java\u0027,\u0027javascript\u0027,\u0027 js \u0027,\u0027php\u0027,\u0027n8n\u0027,\u0027make.com\u0027,\u0027automat\u0027,\u0027ai \u0027,\u0027ml\u0027,\u0027sztuczn\u0027,\u0027neural\u0027,\u0027sieci neuronowe\u0027,\u0027llm\u0027,\u0027gpt\u0027,\u0027gemini\u0027,\u0027openai\u0027,\u0027ollama\u0027,\u0027rag\u0027,\u0027ocr\u0027,\u0027whisper\u0027,\u0027yolo\u0027,\u0027computer vision\u0027,\u0027wizja komputerow\u0027,\u0027bot\u0027,\u0027chatbot\u0027,\u0027scrap\u0027,\u0027crawler\u0027,\u0027api\u0027,\u0027integr\u0027,\u0027skrypt\u0027,\u0027script\u0027,\u0027parser\u0027,\u0027docker\u0027,\u0027kubernetes\u0027,\u0027portainer\u0027,\u0027linux\u0027,\u0027ubuntu\u0027,\u0027serwer\u0027,\u0027server\u0027,\u0027vps\u0027,\u0027devops\u0027,\u0027ci/cd\u0027,\u0027cloud\u0027,\u0027chmura\u0027,\u0027administrac\u0027,\u0027sysadmin\u0027,\u0027network\u0027,\u0027sieci\u0027,\u0027cisco\u0027,\u0027vpn\u0027,\u0027proxy\u0027,\u0027sql\u0027,\u0027baza danych\u0027,\u0027bazy danych\u0027,\u0027database\u0027,\u0027postgres\u0027,\u0027mysql\u0027,\u0027web\u0027,\u0027stron\u0027,\u0027www\u0027,\u0027sklep\u0027,\u0027wordpress\u0027,\u0027woocommerce\u0027,\u0027aplikacj\u0027,\u0027flask\u0027,\u0027django\u0027,\u0027iot\u0027,\u0027esp32\u0027,\u0027raspberry\u0027,\u0027mqtt\u0027];\nconst usemeRelevant = (o) =\u003e {\n  const hay = (\u0027 \u0027 + (o.title || \u0027\u0027) + \u0027 \u0027 + (o.skills || \u0027\u0027) + \u0027 \u0027).toLowerCase();\n  if (/\\b(ai|ml|llm|api|iot|vps|sql)\\b/.test(hay)) return true;\n  return USEME_KEYWORDS.some(k =\u003e hay.includes(k));\n};\n\nlet usemeResults = [];\nconst usemeSeen = new Set();\nfor (const nodeName of [\u0027HTTP: Fetch Useme IT\u0027, \u0027HTTP: Fetch Useme Web\u0027]) {\n  let html = \u0027\u0027;\n  try { html = $(nodeName).first().json.data || \u0027\u0027; }\n  catch (e) { console.log(nodeName + \u0027 - node nie wykonany lub blad\u0027); }\n  for (const offer of parseUsemeHtml(html)) {\n    if (existingIds.has(offer.id) || usemeSeen.has(offer.id)) continue;\n    if (!usemeRelevant(offer)) continue;\n    usemeSeen.add(offer.id);\n    usemeResults.push(offer);\n  }\n}\nconsole.log(\u0027Useme: dopasowanych ofert =\u0027, usemeResults.length);\n\n// Filtr trafności: odrzucamy oferty spoza profilu kandydata (mniej szumu, oszczędność limitów Gemini).\nconst PROFILE_KEYWORDS = [\u0027n8n\u0027,\u0027python\u0027,\u0027automation\u0027,\u0027automatyz\u0027,\u0027ai\u0027,\u0027ml\u0027,\u0027machine learning\u0027,\u0027llm\u0027,\u0027devops\u0027,\u0027docker\u0027,\u0027kubernetes\u0027,\u0027linux\u0027,\u0027sysadmin\u0027,\u0027administrator\u0027,\u0027cloud\u0027,\u0027backend\u0027,\u0027network\u0027,\u0027sieci\u0027,\u0027support\u0027,\u0027helpdesk\u0027,\u0027qa\u0027,\u0027tester\u0027,\u0027flask\u0027,\u0027sql\u0027,\u0027junior\u0027,\u0027intern\u0027,\u0027staż\u0027];\nconst matchesProfile = (o) =\u003e {\n  const hay = ((o.title || \u0027\u0027) + \u0027 \u0027 + (o.skills || \u0027\u0027)).toLowerCase();\n  return PROFILE_KEYWORDS.some(k =\u003e hay.includes(k));\n};\n\n// 6. Przeplatanie (Round-Robin) wyników z różnych źródeł, aby uniknąć dominacji jednego portalu\nlet rocketData = []; try { rocketData = $(\u0027HTTP: Fetch RocketJobs\u0027).first().json.data || []; } catch (e) {} const rocketResults = []; for (const offer of rocketData) { if (!offer.title || !offer.slug) continue; const offerId = \u0027rocket_\u0027 + offer.slug; if (existingIds.has(offerId)) continue; const rskills = (offer.requiredSkills || []).map(s =\u003e s.name).join(\u0027, \u0027); rocketResults.push({ id: offerId, title: offer.title, company: offer.companyName || \u0027Unknown\u0027, url: \u0027https://rocketjobs.pl/oferta-pracy/\u0027 + offer.slug, location: (offer.workplaceType || \u0027\u0027) + (offer.city ? \u0027, \u0027 + offer.city : \u0027\u0027), skills: rskills }); } let remoteokData = []; try { let _r = $(\u0027HTTP: Fetch RemoteOK\u0027).first().json; remoteokData = Array.isArray(_r) ? _r : $(\u0027HTTP: Fetch RemoteOK\u0027).all().map(i =\u003e i.json); } catch (e) {} if (!Array.isArray(remoteokData)) remoteokData = []; const remoteokResults = []; for (const offer of remoteokData) { if (!offer || !offer.id || !offer.position) continue; const offerId = \u0027remoteok_\u0027 + offer.id; if (existingIds.has(offerId)) continue; remoteokResults.push({ id: offerId, title: offer.position, company: offer.company || \u0027Unknown\u0027, url: offer.url || offer.apply_url || \u0027https://remoteok.com\u0027, location: \u0027Remote\u0027 + (offer.location ? \u0027, \u0027 + offer.location : \u0027\u0027), skills: (offer.tags || []).join(\u0027, \u0027) }); } const stripPl = (s) =\u003e (s || \u0027\u0027).toLowerCase().normalize(\u0027NFD\u0027).replace(/[\\u0300-\\u036f]/g, \u0027\u0027); const CITY_KEYWORDS = [\u0027katowice\u0027,\u0027sosnowiec\u0027,\u0027gliwice\u0027,\u0027bedzin\u0027,\u0027dabrowa\u0027,\u0027zabrze\u0027,\u0027krakow\u0027,\u0027cracow\u0027]; const REMOTE_KEYWORDS = [\u0027remote\u0027,\u0027zdaln\u0027,\u0027worldwide\u0027,\u0027anywhere\u0027]; const matchesLocation = (o) =\u003e { const loc = stripPl(o.location); if (!loc) return true; if (REMOTE_KEYWORDS.some(k =\u003e loc.includes(k))) return true; if (CITY_KEYWORDS.some(k =\u003e loc.includes(k))) return true; if (loc === \u0027poland\u0027 || loc === \u0027polska\u0027 || loc === \u0027pl\u0027) return true; return false; }; const lists = [pracujResults.filter(matchesProfile).filter(matchesLocation), usemeResults.filter(matchesLocation), linkedinResults.filter(matchesProfile).filter(matchesLocation), jjitResults.filter(matchesProfile).filter(matchesLocation), nfjResults.filter(matchesProfile).filter(matchesLocation), rocketResults.filter(matchesProfile).filter(matchesLocation), remoteokResults.filter(matchesProfile).filter(matchesLocation)];\nconst results = [];\nconst maxLen = Math.max(0, ...lists.map(l =\u003e l.length));\n\nfor (let i = 0; i \u003c maxLen; i++) {\n  for (const list of lists) {\n    if (i \u003c list.length) {\n      results.push(list[i]);\n    }\n  }\n}\n\n// Limit ofert na uruchomienie (zabezpieczenie przed limitami API Gemini). Reguluj tutaj.\nconst MAX_OFFERS = 20;\nreturn results.slice(0, MAX_OFFERS).map(item =\u003e ({ json: item }));"
-                                     },
-                      "id":  "b8f141cd-1414-42b4-ae4f-c84311e51ae9",
-                      "name":  "JS: Merge \u0026 Normalize",
-                      "type":  "n8n-nodes-base.code",
-                      "typeVersion":  2,
-                      "position":  [
-                                       -64,
-                                       656
-                                   ]
-                  },
-                  {
-                      "parameters":  {
-                                         "method":  "POST",
-                                         "url":  "https://nofluffjobs.com/api/search/posting?salaryCurrency=PLN\u0026salaryPeriod=month\u0026region=pl",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "content-type",
-                                                                                         "value":  "application/infiniteSearch+json"
-                                                                                     },
-                                                                                     {
-                                                                                         "name":  "accept",
-                                                                                         "value":  "application/json"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "sendBody":  true,
-                                         "bodyParameters":  {
-                                                                "parameters":  [
-                                                                                   {
-                                                                                       "name":  "rawSearch",
-                                                                                       "value":  "python junior"
-                                                                                   }
-                                                                               ]
-                                                            },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "aa7787d6-1075-4f48-80ac-3707a8319fc6",
-                      "name":  "HTTP: Fetch NoFluffJobs",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -592,
-                                       656
-                                   ],
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://justjoin.it/api/candidate-api/offers",
-                                         "sendQuery":  true,
-                                         "queryParameters":  {
-                                                                 "parameters":  [
-                                                                                    {
-                                                                                        "name":  "from",
-                                                                                        "value":  "0"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "itemsCount",
-                                                                                        "value":  "100"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "orderBy",
-                                                                                        "value":  "descending"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "sortBy",
-                                                                                        "value":  "publishedAt"
-                                                                                    }
-                                                                                ]
-                                                             },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "80960620-a9fb-4bcf-87a4-61ff89430f9f",
-                      "name":  "HTTP: Fetch JustJoinIT",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -752,
-                                       656
-                                   ],
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "interval":  15,
-                                         "unit":  "minutes"
-                                     },
-                      "id":  "63b77d60-3700-41e2-8ec2-e1955ccfa2e0",
-                      "name":  "Interval Trigger",
-                      "type":  "n8n-nodes-base.interval",
-                      "typeVersion":  1,
-                      "position":  [
-                                       -1456,
-                                       784
-                                   ]
-                  },
-                  {
-                      "parameters":  {
-                                         "fileSelector":  "/data/cv.pdf",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "8fac9618-6e7e-4707-9527-7f1b8b8585ab",
-                      "name":  "Read CV File",
-                      "type":  "n8n-nodes-base.readWriteFile",
-                      "typeVersion":  1,
-                      "position":  [
-                                       464,
-                                       880
-                                   ]
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://useme.com/pl/jobs/category/programowanie-i-it,35/?order_by=published_on",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "User-Agent",
-                                                                                         "value":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "7a7e8ebd-d10b-4334-9e46-3a821e28cf18",
-                      "name":  "HTTP: Fetch Useme IT",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -256,
-                                       432
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://useme.com/pl/jobs/category/serwisy-internetowe,34/?order_by=published_on",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "User-Agent",
-                                                                                         "value":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "f83942aa-69c2-4f25-833a-76749cd7d416",
-                      "name":  "HTTP: Fetch Useme Web",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       16,
-                                       432
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "model":  "qwen2.5:7b-instruct",
-                                         "options":  {
-                                                         "temperature":  0.2,
-                                                         "numCtx":  4096
-                                                     }
-                                     },
-                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
-                      "typeVersion":  1,
-                      "position":  [
-                                       -592,
-                                       1264
-                                   ],
-                      "id":  "f304f39d-5387-47ef-a055-5b4f821eb1fd",
-                      "name":  "Ollama Model (Matcher)",
-                      "credentials":  {
-                                          "ollamaApi":  {
-                                                            "id":  "75zDTPNiVuxtdB7D",
-                                                            "name":  "Ollama account"
-                                                        }
-                                      }
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://rocketjobs.pl/api/candidate-api/offers",
-                                         "sendQuery":  true,
-                                         "queryParameters":  {
-                                                                 "parameters":  [
-                                                                                    {
-                                                                                        "name":  "from",
-                                                                                        "value":  "0"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "itemsCount",
-                                                                                        "value":  "100"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "orderBy",
-                                                                                        "value":  "descending"
-                                                                                    },
-                                                                                    {
-                                                                                        "name":  "sortBy",
-                                                                                        "value":  "publishedAt"
-                                                                                    }
-                                                                                ]
-                                                             },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "aaaa0001-0000-4000-8000-000000000001",
-                      "name":  "HTTP: Fetch RocketJobs",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -1168,
-                                       420
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "url":  "https://remoteok.com/api",
-                                         "sendHeaders":  true,
-                                         "headerParameters":  {
-                                                                  "parameters":  [
-                                                                                     {
-                                                                                         "name":  "User-Agent",
-                                                                                         "value":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                                                                                     }
-                                                                                 ]
-                                                              },
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "id":  "bbbb0002-0000-4000-8000-000000000002",
-                      "name":  "HTTP: Fetch RemoteOK",
-                      "type":  "n8n-nodes-base.httpRequest",
-                      "typeVersion":  4.1,
-                      "position":  [
-                                       -1168,
-                                       880
-                                   ],
-                      "settings":  {
-                                       "executeOnce":  true
-                                   },
-                      "onError":  "continueRegularOutput"
-                  },
-                  {
-                      "parameters":  {
-                                         "operation":  "executeQuery",
-                                         "query":  "DELETE FROM jobs WHERE created_at \u003c datetime(\u0027now\u0027, \u0027-30 days\u0027);",
-                                         "options":  {
-
-                                                     }
-                                     },
-                      "type":  "n8n-nodes-sqlite3.sqliteNode",
-                      "typeVersion":  2,
-                      "position":  [
-                                       -1344,
-                                       900
-                                   ],
-                      "id":  "cccc0003-0000-4000-8000-000000000003",
-                      "name":  "SQLite: Cleanup Old",
-                      "credentials":  {
-                                          "sqliteCredentialsApi":  {
-                                                                       "id":  "lhyE2TIrdn35p6Ug",
-                                                                       "name":  "SQLite Database account"
-                                                                   }
-                                      }
-                  }
-              ],
-    "pinData":  {
-
-                },
-    "connections":  {
-                        "Gemini: Matcher1":  {
-                                                 "main":  [
-                                                              [
-                                                                  {
-                                                                      "node":  "Parse Gemini Match",
-                                                                      "type":  "main",
-                                                                      "index":  0
-                                                                  }
-                                                              ]
-                                                          ]
-                                             },
-                        "HTTP: Fetch LinkedIn":  {
-                                                     "main":  [
-                                                                  [
-                                                                      {
-                                                                          "node":  "HTTP: Fetch Useme IT",
-                                                                          "type":  "main",
-                                                                          "index":  0
-                                                                      }
-                                                                  ]
-                                                              ]
-                                                 },
-                        "HTTP: Fetch PracujPL":  {
-                                                     "main":  [
-                                                                  [
-                                                                      {
-                                                                          "node":  "HTTP: Fetch LinkedIn",
-                                                                          "type":  "main",
-                                                                          "index":  0
-                                                                      }
-                                                                  ]
-                                                              ]
-                                                 },
-                        "Parse Gemini Match":  {
-                                                   "main":  [
-                                                                [
-                                                                    {
-                                                                        "node":  "score\u003e=50",
-                                                                        "type":  "main",
-                                                                        "index":  0
-                                                                    },
-                                                                    {
-                                                                        "node":  "3",
-                                                                        "type":  "main",
-                                                                        "index":  0
-                                                                    }
-                                                                ]
-                                                            ]
-                                               },
-                        "SQLite: Get Jobs":  {
-                                                 "main":  [
-                                                              [
-                                                                  {
-                                                                      "node":  "HTTP: Fetch RocketJobs",
-                                                                      "type":  "main",
-                                                                      "index":  0
-                                                                  }
-                                                              ]
-                                                          ]
-                                             },
-                        "score\u003e=50":  {
-                                               "main":  [
-                                                            [
-                                                                {
-                                                                    "node":  "Read CV File",
-                                                                    "type":  "main",
-                                                                    "index":  0
-                                                                }
-                                                            ]
-                                                        ]
-                                           },
-                        "Execute a SQL query":  {
-                                                    "main":  [
-                                                                 [
-                                                                     {
-                                                                         "node":  "SQLite: Cleanup Old",
-                                                                         "type":  "main",
-                                                                         "index":  0
-                                                                     }
-                                                                 ]
-                                                             ]
-                                                },
-                        "Gmail: Send CV":  {
-                                               "main":  [
-                                                            [
-                                                                {
-                                                                    "node":  "SQLite: Mark Sent",
-                                                                    "type":  "main",
-                                                                    "index":  0
-                                                                }
-                                                            ]
-                                                        ]
-                                           },
-                        "JS: Merge \u0026 Normalize":  {
-                                                           "main":  [
-                                                                        [
-                                                                            {
-                                                                                "node":  "Gemini: Matcher1",
-                                                                                "type":  "main",
-                                                                                "index":  0
-                                                                            }
-                                                                        ]
-                                                                    ]
-                                                       },
-                        "HTTP: Fetch NoFluffJobs":  {
-                                                        "main":  [
-                                                                     [
-                                                                         {
-                                                                             "node":  "HTTP: Fetch PracujPL",
-                                                                             "type":  "main",
-                                                                             "index":  0
-                                                                         }
-                                                                     ]
-                                                                 ]
-                                                    },
-                        "HTTP: Fetch JustJoinIT":  {
-                                                       "main":  [
-                                                                    [
-                                                                        {
-                                                                            "node":  "HTTP: Fetch NoFluffJobs",
-                                                                            "type":  "main",
-                                                                            "index":  0
-                                                                        }
-                                                                    ]
-                                                                ]
-                                                   },
-                        "Interval Trigger":  {
-                                                 "main":  [
-                                                              [
-                                                                  {
-                                                                      "node":  "Execute a SQL query",
-                                                                      "type":  "main",
-                                                                      "index":  0
-                                                                  }
-                                                              ]
-                                                          ]
-                                             },
-                        "Read CV File":  {
-                                             "main":  [
-                                                          [
-                                                              {
-                                                                  "node":  "Gmail: Send CV",
-                                                                  "type":  "main",
-                                                                  "index":  0
-                                                              }
-                                                          ]
-                                                      ]
-                                         },
-                        "HTTP: Fetch Useme IT":  {
-                                                     "main":  [
-                                                                  [
-                                                                      {
-                                                                          "node":  "HTTP: Fetch Useme Web",
-                                                                          "type":  "main",
-                                                                          "index":  0
-                                                                      }
-                                                                  ]
-                                                              ]
-                                                 },
-                        "HTTP: Fetch Useme Web":  {
-                                                      "main":  [
-                                                                   [
-                                                                       {
-                                                                           "node":  "JS: Merge \u0026 Normalize",
-                                                                           "type":  "main",
-                                                                           "index":  0
-                                                                       }
-                                                                   ]
-                                                               ]
-                                                  },
-                        "Ollama Model (Matcher)":  {
-                                                       "ai_languageModel":  [
-                                                                                [
-                                                                                    {
-                                                                                        "node":  "Gemini: Matcher1",
-                                                                                        "type":  "ai_languageModel",
-                                                                                        "index":  0
-                                                                                    }
-                                                                                ]
-                                                                            ]
-                                                   },
-                        "HTTP: Fetch RocketJobs":  {
-                                                       "main":  [
-                                                                    [
-                                                                        {
-                                                                            "node":  "HTTP: Fetch RemoteOK",
-                                                                            "type":  "main",
-                                                                            "index":  0
-                                                                        }
-                                                                    ]
-                                                                ]
-                                                   },
-                        "HTTP: Fetch RemoteOK":  {
-                                                     "main":  [
-                                                                  [
-                                                                      {
-                                                                          "node":  "HTTP: Fetch JustJoinIT",
-                                                                          "type":  "main",
-                                                                          "index":  0
-                                                                      }
-                                                                  ]
-                                                              ]
-                                                 },
-                        "SQLite: Cleanup Old":  {
-                                                    "main":  [
-                                                                 [
-                                                                     {
-                                                                         "node":  "SQLite: Get Jobs",
-                                                                         "type":  "main",
-                                                                         "index":  0
-                                                                     }
-                                                                 ]
-                                                             ]
-                                                }
-                    },
-    "active":  true,
-    "settings":  {
-                     "executionOrder":  "v1",
-                     "binaryMode":  "separate",
-                     "availableInMCP":  false
-                 },
-    "versionId":  "651c850f-b8d0-4c4b-8e15-1a1d0829689c",
-    "meta":  {
-                 "templateCredsSetupCompleted":  true,
-                 "instanceId":  "8ff33a99a2766979ae8704ce9fdb3b7fbe01b3c4fc253d921ed68d04d9cf28a0"
-             },
-    "nodeGroups":  [
-
-                   ],
-    "id":  "nFmgASJa4PcQGHsu",
-    "tags":  [
-
-             ]
+  "name": "Job Agent: Scraper & CV Tailor +Useme",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "allowExpressions": true,
+        "queryExpression": "=INSERT OR REPLACE INTO jobs (id, title, company, url, match_score, match_reason, status)\nVALUES ('{{ ($('Parse Gemini Match').item.json.id || \"\").replace(/'/g, \"''\") }}',\n        '{{ ($('Parse Gemini Match').item.json.title || \"\").replace(/'/g, \"''\") }}',\n        '{{ ($('Parse Gemini Match').item.json.company || \"\").replace(/'/g, \"''\") }}',\n        '{{ ($('Parse Gemini Match').item.json.url || \"\").replace(/'/g, \"''\") }}',\n        {{ $('Parse Gemini Match').item.json.score || 0 }},\n        '{{ ($('Parse Gemini Match').item.json.reason || \"\").replace(/'/g, \"''\") }}',\n        '{{ $json.status || ($('Parse Gemini Match').item.json.score >= 50 ? \"matched\" : \"rejected\") }}');",
+        "options": {}
+      },
+      "type": "n8n-nodes-sqlite3.sqliteNode",
+      "typeVersion": 2,
+      "position": [
+        288,
+        1120
+      ],
+      "id": "7944d037-e8c5-450f-ada7-847407929c55",
+      "name": "3",
+      "credentials": {
+        "sqliteCredentialsApi": {
+          "id": "lhyE2TIrdn35p6Ug",
+          "name": "SQLite Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "allowExpressions": true,
+        "queryExpression": "=UPDATE jobs SET status = 'sent' WHERE id = '{{ ($('score>=50').item.json.id || \"\").replace(/'/g, \"''\") }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-sqlite3.sqliteNode",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        880
+      ],
+      "id": "eea33b72-3a7f-49ac-9d37-effe20e45f66",
+      "name": "SQLite: Mark Sent",
+      "credentials": {
+        "sqliteCredentialsApi": {
+          "id": "lhyE2TIrdn35p6Ug",
+          "name": "SQLite Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= PROFIL KANDYDATA (Na podstawie CV):\n- Imię i Nazwisko: Wiktor Makowski\n- Stanowisko docelowe: Junior AI Engineer, Junior AI Automation Developer, Junior DevOps Engineer, Junior Python Developer, Junior IT System Administrator, Network Support.\n- Kompetencje techniczne:\n  * AI & Automation: Projektowanie autonomicznych potoków agentowych w n8n, Google Gemini API, systemy wieloagentowe, zaawansowany prompt engineering, integracje API. Wizja komputerowa (YOLOv10/11), przygotowywanie i optymalizacja zbiorów danych. Lokalne LLM i Whisper (integracja przez REST API).\n  * Chmura i Infrastruktura: Zaawansowana obsługa CLI Linux (Ubuntu), orkiestracja kontenerów (Docker, Portainer, podstawy Kubernetes), administrowanie Windows Server & Active Directory. Prowadzenie własnego domowego serwera (homelab).\n  * Programowanie: Python, C++ (programowanie obiektowe OOP, wzorce projektowe), kontrola wersji Git (GitHub, GitLab), tworzenie aplikacji webowych (Flask, JavaScript).\n  * Sieci i Bazy Danych: Znajomość stosu TCP/IP, konfiguracja Cisco (CCNA), zapytania SQL, Oracle Data Modeler, techniki OSINT.\n\nOFERTA PRACY:\n- Stanowisko: {{ $json.title }}\n- Firma: {{ $json.company }}\n- Wymagane umiejętności/Słowa kluczowe: {{ $json.skills }}\n- Lokalizacja: {{ $json.location }}\n\nZadanie:\nPorównaj wymagania oferty pracy z kompetencjami kandydata. Oceń w skali 0-100, jak dobrze kandydat pasuje do tego stanowiska.\nBądź BARDZO krytyczny i selektywny. Odrzucaj stanowiska, które nie odpowiadają profilowi technicznemu kandydata.\n\nZASADY PUNKTACJI (BARDZO WAŻNE):\n1. Stanowisko musi być ściśle techniczne i powiązane z kompetencjami kandydata:\n   * Stanowiska wysoko punktowane (>=50): Junior AI Engineer, AI Automation Developer, n8n/Make Automation Specialist, Junior Python Developer, Junior DevOps/Cloud Engineer, Junior SysAdmin/Linux Administrator, Junior QA/Tester automatyzujący, Support IT poziomu 2. Akceptowane sa rowniez role na poziomie Mid/Regular (ale NIE Senior) w specjalizacjach kandydata (Python, AI/Automation, DevOps, Linux/SysAdmin, QA) - takie tez oceniaj wysoko (>=50).\n   * Stanowiska bezwzględnie odrzucane (ocena < 30): Wszystkie role nietechniczne, rola \"Business Expert\", \"Product Owner\", Project Manager, Scrum Master, analityk biznesowy (Business Analyst), analityk finansowy, marketing, sprzedaż, HR, obsługa klienta, prace biurowe. Nawet jeśli w opisie pojawia się słowo \"AI\" lub \"automatyzacja\" w kontekście biznesowym/użytkowym, kandydat szuka pracy jako programista/inżynier wdrożeniowy IT.\n2. TWARDE ODRZUCENIA - ocena MUSI wynosić poniżej 25 punktow, niezaleznie od reszty, jesli zachodzi KTORYKOLWIEK z warunkow:\n   a) rola wymaga 3 lat lub wiecej komercyjnego doswiadczenia, albo jest oznaczona jako Senior / Lead / Principal / Staff / Architect / Expert / Manager (kandydat jest studentem bez komercyjnego stazu),\n   b) oferta jest ograniczona lokalizacyjnie poza Polska (np. wymaga zamieszkania w innym kraju, inne miasto zagraniczne, 'US only', 'India', region poza UE) - nawet jesli jest opisana jako 'remote',\n   c) wymaga bieglej znajomosci jezyka innego niz angielski i polski (np. niemiecki, francuski, szwedzki) na poziomie komunikacyjnym,\n   d) glowny stack jest niezgodny z profilem kandydata (np. Java, C#/.NET, Golang, PHP, Angular, Ruby, RF/elektronika, energetyka/BESS, PLC/SCADA/automatyka przemyslowa, czysty ML/MLOps z PyTorch/Kubernetes i wymogiem produkcji). Kandydat celuje w: Python, automatyzacje (n8n/Make/Zapier), integracje i AI (LLM/agenci/RAG), DevOps/SysAdmin (Docker/Linux) oraz junior backend (FastAPI).\n3. Im większa zgodność kluczowych technologii (Python, n8n, Docker, Linux) z wymaganiami roli Junior/Intern, tym wyższa ocena.\n4. Jeśli lista wymaganych umiejętności jest pusta lub bardzo uboga (np. dostępny jest tylko sam tytuł stanowiska), oceniaj KONSERWATYWNIE wyłącznie na podstawie tytułu i NIE przyznawaj oceny >=50 bez wyraźnych, technicznych przesłanek w samym tytule.\n\nZwróć odpowiedź w czystym formacie JSON o strukturze:\n{\n  \"id\": \"{{ $json.id }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"company\": \"{{ $json.company }}\",\n  \"url\": \"{{ $json.url }}\",\n  \"score\": <liczba od 0 do 100>,\n  \"reason\": \"<krótkie uzasadnienie po polsku>\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        1184
+      ],
+      "id": "786bac40-2b4c-42c9-8030-0c09e0927a56",
+      "name": "Gemini: Matcher1",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=n8n&location=Poland",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58bcd570-a7ee-447c-8d61-d721817d5f48",
+      "name": "HTTP: Fetch LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -256,
+        656
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://pracuj-scraper-proxy:5001/scrape",
+        "options": {}
+      },
+      "id": "8116e005-58d6-4f42-9d1c-e1fe1170046e",
+      "name": "HTTP: Fetch PracujPL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -432,
+        656
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const src = item.json || {};\n  let data = null;\n\n  // 1) Obiekt juz sparsowany (jsonOutput) w jednym z typowych miejsc.\n  for (const c of [src, src.content, src.output, src.message, src.json]) {\n    if (c && typeof c === 'object' && c.score !== undefined && c.title) { data = c; break; }\n  }\n\n  // 2) Surowy tekst JSON w jednym z typowych miejsc.\n  if (!data) {\n    const texts = [src.text, typeof src.content === 'string' ? src.content : null, typeof src.output === 'string' ? src.output : null, src.content?.parts?.[0]?.text, src.candidates?.[0]?.content?.parts?.[0]?.text, typeof src.message?.content === 'string' ? src.message.content : null];\n    for (const t of texts) {\n      if (typeof t === 'string' && t.trim()) {\n        try {\n          const parsed = JSON.parse(t.replace(/```json|```/g, '').trim());\n          if (parsed && parsed.score !== undefined) { data = parsed; break; }\n        } catch (e) {}\n      }\n    }\n  }\n\n  if (!data) {\n    console.log('Parse: brak oceny (score) w wyniku Gemini - prawdopodobnie blad/przeciazenie modelu lub zla nazwa modelu. Podglad wyniku:', JSON.stringify(src).slice(0, 400));\n    continue;\n  }\n\n  const score = Number(data.score);\n  if (!data.id || !data.title || !data.company || Number.isNaN(score)) {\n    console.log('Parse: pomijam niekompletny item:', JSON.stringify(data).slice(0, 400));\n    continue;\n  }\n  data.score = score;\n  out.push({ json: data });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        896
+      ],
+      "id": "adbc1d50-b7df-4dc6-aac9-34d6c8d14d28",
+      "name": "Parse Gemini Match"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, title, company FROM jobs;",
+        "options": {}
+      },
+      "type": "n8n-nodes-sqlite3.sqliteNode",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        656
+      ],
+      "id": "db381f63-85dd-4585-b5e1-6efe39ee1780",
+      "name": "SQLite: Get Jobs",
+      "alwaysOutputData": true,
+      "credentials": {
+        "sqliteCredentialsApi": {
+          "id": "lhyE2TIrdn35p6Ug",
+          "name": "SQLite Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3a966992-cae7-447c-b09b-abacda087df6",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        704
+      ],
+      "id": "e9e01a15-04f5-4a29-8b1b-3a4d9e71ac68",
+      "name": "score>=50"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS jobs (                                                                                                                                                                                       \n        id TEXT PRIMARY KEY,                                                                                                                                                                                                \n        title TEXT NOT NULL,                                                                                                                                                                                                \n        company TEXT NOT NULL,                                                                                                                                                                                              \n        url TEXT NOT NULL,                                                                                                                                                                                                  \n        match_score INTEGER,                                                                                                                                                                                                \n        match_reason TEXT,                                                                                                                                                                                                  \n        status TEXT DEFAULT 'new',                                                                                                                                                                                          \n        created_at DATETIME DEFAULT CURRENT_TIMESTAMP                                                                                                                                                                       \n    );                                                 ",
+        "options": {}
+      },
+      "type": "n8n-nodes-sqlite3.sqliteNode",
+      "typeVersion": 2,
+      "position": [
+        -1168,
+        768
+      ],
+      "id": "66c18919-a9cf-4c6e-bf2b-f56cbb44373d",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "sqliteCredentialsApi": {
+          "id": "lhyE2TIrdn35p6Ug",
+          "name": "SQLite Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "YOUR_BOT_EMAIL@example.com",
+        "toEmail": "YOUR_BOT_EMAIL@example.com",
+        "subject": "=Oferta do zgłoszenia: {{ $('score>=50').item.json.title }} ({{ $('score>=50').item.json.company }})",
+        "emailFormat": "html",
+        "html": "=Cześć! Znalazłem dopasowaną ofertę — aplikuj ręcznie przez poniższy link (portale blokują automat, więc finalne kliknięcie jest po Twojej stronie).<br><br><b>▶ OFERTA</b><br><b>Stanowisko:</b> {{ $('score>=50').item.json.title }}<br><b>Firma:</b> {{ $('score>=50').item.json.company }}<br><b>Dopasowanie:</b> {{ $('score>=50').item.json.score }}%<br><b>Powód:</b> {{ $('score>=50').item.json.reason }}<br><b>Link do zgłoszenia:</b> <a href=\"{{ $('score>=50').item.json.url }}\">{{ $('score>=50').item.json.url }}</a><br><br><b>▶ DANE DO WKLEJENIA W FORMULARZ</b><br>Imię i nazwisko: Wiktor Makowski<br>E-mail: YOUR_EMAIL@example.com<br>Telefon: +48 XXX XXX XXX<br>Lokalizacja: PL<br>LinkedIn: https://www.linkedin.com/in/wiktor4makowski/<br>GitHub: https://github.com/diablak04<br><br><b>▶ KLAUZULA RODO (jeśli wymagana)</b><br>Wyrażam zgodę na przetwarzanie moich danych osobowych zawartych w niniejszym zgłoszeniu na potrzeby prowadzonego procesu rekrutacji, zgodnie z RODO (Rozporządzenie UE 2016/679).<br><br><b>▶ KRÓTKIE „O MNIE” (opcjonalnie)</b><br>Student IT / technik programista z doświadczeniem w automatyzacji, AI i infrastrukturze (n8n, Python, Docker, Linux). Chętnie porozmawiam o szczegółach.<br><br>CV w załączniku (cv.pdf). Powodzenia! 🚀",
+        "options": {
+          "attachments": "data"
+        }
+      },
+      "id": "7932dad1-811c-40c9-8567-727324650bd1",
+      "name": "Gmail: Send CV",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        928
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_WITH_SMTP_CRED",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministyczny hash (bez losowości) do stabilnych ID i deduplikacji.\nconst strHash = (s) => {\n  let h = 0;\n  for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }\n  return Math.abs(h).toString(36);\n};\n\nlet jjitData = [];\nlet nfjData = [];\nlet pracujOffers = [];\nlet linkedinHtml = '';\nlet existingRows = [];\n\n// 1. Pobranie istniejących ID z nowego kafelka bazy danych\ntry {\n  existingRows = $('SQLite: Get Jobs').all() || [];\n} catch (e) {\n  console.log(\"Could not read existing jobs from DB\");\n}\nconst existingIds = new Set(existingRows.map(r => r.json.id).filter(Boolean));\n\n// 2. Bezpieczne pobranie danych z JustJoin.it\ntry {\n  jjitData = $('HTTP: Fetch JustJoinIT').first().json.data || [];\n} catch (e) {\n  console.log(\"JustJoinIT node was not executed or failed\");\n}\n\n// 3. Bezpieczne pobranie danych z NoFluffJobs\ntry {\n  nfjData = $('HTTP: Fetch NoFluffJobs').first().json.postings || [];\n} catch (e) {\n  console.log(\"NoFluffJobs node was not executed or failed\");\n}\n\n// 3b. Bezpieczne pobranie danych z Pracuj.pl (przez lokalny proxy serwer)\ntry {\n  pracujOffers = $('HTTP: Fetch PracujPL').first().json.offers || [];\n} catch (e) {\n  console.log(\"PracujPL node was not executed or failed\");\n}\n\n// 3c. Bezpieczne pobranie danych z LinkedIn\ntry {\n  linkedinHtml = $('HTTP: Fetch LinkedIn').first().json.data || '';\n} catch (e) {\n  console.log(\"LinkedIn node was not executed or failed\");\n}\n\nconst jjitResults = [];\nconst nfjResults = [];\nconst pracujResults = [];\nconst linkedinResults = [];\n\n// 4. Przetwarzanie JustJoin.it\nfor (const offer of jjitData) {\n  if (!offer.title || !offer.slug) continue;\n  const offerId = 'jjit_' + offer.slug;\n  if (existingIds.has(offerId)) continue;\n  const skills = (offer.requiredSkills || []).map(s => s.name).join(', ');\n  jjitResults.push({\n    id: offerId,\n    title: offer.title,\n    company: offer.companyName || 'Unknown',\n    url: 'https://justjoin.it/job-offer/' + offer.slug,\n    location: offer.workplaceType + (offer.city ? ', ' + offer.city : ''),\n    skills: skills\n  });\n}\n\n// 5. Przetwarzanie NoFluffJobs\nfor (const posting of nfjData) {\n  if (!posting.title || !posting.url) continue;\n  const offerId = 'nfj_' + posting.id;\n  if (existingIds.has(offerId)) continue;\n  const skills = (posting.tiles?.values || []).filter(v => v.type === 'requirement').map(v => v.value).join(', ');\n  nfjResults.push({\n    id: offerId,\n    title: posting.title,\n    company: posting.name || 'Unknown',\n    url: 'https://nofluffjobs.com/pl/job/' + posting.url,\n    location: (posting.fullyRemote ? 'remote' : '') + (posting.location?.places?.[0]?.city ? ', ' + posting.location.places[0].city : ''),\n    skills: skills\n  });\n}\n\n// 5b. Przetwarzanie Pracuj.pl\nfor (const offer of pracujOffers) {\n  if (!offer.title || !offer.url) continue;\n  if (existingIds.has(offer.id)) continue;\n  pracujResults.push({\n    id: offer.id,\n    title: offer.title,\n    company: offer.company,\n    url: offer.url,\n    location: offer.location,\n    skills: offer.skills\n  });\n}\n\n// 5c. Przetwarzanie LinkedIn\nif (linkedinHtml) {\n  const cards = linkedinHtml.split('<li');\n  for (let i = 1; i < cards.length; i++) {\n    const card = cards[i];\n    const idMatch = card.match(/data-entity-urn=\"urn:li:jobPosting:(\\d+)\"/);\n    const titleMatch = card.match(/<h3 class=\"base-search-card__title\">\\s*([^<]+)\\s*<\\/h3>/);\n    const companyMatch = card.match(/<h4 class=\"base-search-card__subtitle\">\\s*<a[^>]*>\\s*([^<]+)\\s*<\\/a>\\s*<\\/h4>/) || card.match(/<h4 class=\"base-search-card__subtitle\">\\s*([^<]+)\\s*<\\/h4>/);\n    const locationMatch = card.match(/<span class=\"job-search-card__location\">\\s*([^<]+)\\s*<\\/span>/);\n    const linkMatch = card.match(/<a[^>]*class=\"[^\"]*base-card__full-link[^\"]*\"[^>]*href=\"([^\"]+)\"/);\n    \n    if (titleMatch) {\n      const offerId = idMatch ? 'linkedin_' + idMatch[1] : 'linkedin_' + strHash((linkMatch ? linkMatch[1] : '') + '|' + titleMatch[1]);\n      if (existingIds.has(offerId)) continue;\n      \n      const cleanText = (str) => str ? str.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/\\s+/g, ' ').trim() : '';\n      \n      linkedinResults.push({\n        id: offerId,\n        title: cleanText(titleMatch[1]),\n        company: companyMatch ? cleanText(companyMatch[1]) : 'LinkedIn Company',\n        url: linkMatch ? cleanText(linkMatch[1].split('?')[0]) : 'https://www.linkedin.com',\n        location: locationMatch ? cleanText(locationMatch[1]) : 'Poland',\n        skills: ''\n      });\n    }\n  }\n}\n\n// 3d. Useme (scraping HTML listingu, kilka kategorii pod profil kandydata)\nconst usemeClean = (str) => str\n  ? str.replace(/<[^>]+>/g, ' ')\n       .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n       .replace(/&quot;/g, '\"').replace(/&#039;/g, \"'\").replace(/&nbsp;/g, ' ')\n       .replace(/&#8230;/g, '...').replace(/&hellip;/g, '...')\n       .replace(/&#(\\d+);/g, (m, n) => String.fromCharCode(parseInt(n, 10)))\n       .replace(/\\s+/g, ' ').trim()\n  : '';\n\nfunction parseUsemeHtml(html) {\n  const out = [];\n  if (!html) return out;\n  const cards = html.split('<article class=\"job\"');\n  for (let i = 1; i < cards.length; i++) {\n    const card = cards[i];\n    const linkMatch = card.match(/<a\\s+href=\"([^\"]+)\"\\s+class=\"[^\"]*job__title-link[^\"]*\"[^>]*>\\s*([\\s\\S]*?)<\\/a>/);\n    if (!linkMatch) continue;\n    const href = linkMatch[1];\n    const title = usemeClean(linkMatch[2]);\n    if (!title) continue;\n    const idMatch = href.match(/,(\\d+)\\/?$/);\n    const offerId = 'useme_' + (idMatch ? idMatch[1] : strHash(href));\n    const descMatch = card.match(/<p class=\"mb-0 pb-0\">([\\s\\S]*?)<\\/p>/);\n    const desc = descMatch ? usemeClean(descMatch[1]) : '';\n    const catMatch = card.match(/job__category[\\s\\S]*?<p>([\\s\\S]*?)<\\/p>/);\n    const category = catMatch ? usemeClean(catMatch[1]) : '';\n    const authorMatch = card.match(/<strong[^>]*aria-label=\"([^\"]*)\"/);\n    const company = authorMatch ? usemeClean(authorMatch[1]) : '';\n    const url = href.indexOf('http') === 0 ? href : 'https://useme.com' + href;\n    out.push({\n      id: offerId,\n      title: title,\n      company: company || 'Useme (zleceniodawca)',\n      url: url,\n      location: 'Zdalnie (Useme)',\n      skills: (category + '. ' + desc).slice(0, 600)\n    });\n  }\n  return out;\n}\n\n// Trafnosc useme pod CV Wiktora (szerszy niz globalny - zlecenia techniczne)\nconst USEME_KEYWORDS = ['python','c++','java','javascript',' js ','php','n8n','make.com','automat','ai ','ml','sztuczn','neural','sieci neuronowe','llm','gpt','gemini','openai','ollama','rag','ocr','whisper','yolo','computer vision','wizja komputerow','bot','chatbot','scrap','crawler','api','integr','skrypt','script','parser','docker','kubernetes','portainer','linux','ubuntu','serwer','server','vps','devops','ci/cd','cloud','chmura','administrac','sysadmin','network','sieci','cisco','vpn','proxy','sql','baza danych','bazy danych','database','postgres','mysql','web','stron','www','sklep','wordpress','woocommerce','aplikacj','flask','django','iot','esp32','raspberry','mqtt'];\nconst usemeRelevant = (o) => {\n  const hay = (' ' + (o.title || '') + ' ' + (o.skills || '') + ' ').toLowerCase();\n  if (/\\b(ai|ml|llm|api|iot|vps|sql)\\b/.test(hay)) return true;\n  return USEME_KEYWORDS.some(k => hay.includes(k));\n};\n\nlet usemeResults = [];\nconst usemeSeen = new Set();\nfor (const nodeName of ['HTTP: Fetch Useme IT', 'HTTP: Fetch Useme Web']) {\n  let html = '';\n  try { html = $(nodeName).first().json.data || ''; }\n  catch (e) { console.log(nodeName + ' - node nie wykonany lub blad'); }\n  for (const offer of parseUsemeHtml(html)) {\n    if (existingIds.has(offer.id) || usemeSeen.has(offer.id)) continue;\n    if (!usemeRelevant(offer)) continue;\n    usemeSeen.add(offer.id);\n    usemeResults.push(offer);\n  }\n}\nconsole.log('Useme: dopasowanych ofert =', usemeResults.length);\n\n// Filtr trafności: odrzucamy oferty spoza profilu kandydata (mniej szumu, oszczędność limitów Gemini).\nconst PROFILE_KEYWORDS = ['n8n','python','automation','automatyz','ai','ml','machine learning','llm','devops','docker','kubernetes','linux','sysadmin','administrator','cloud','backend','network','sieci','support','helpdesk','qa','tester','flask','sql','junior','intern','staż'];\nconst matchesProfile = (o) => {\n  const hay = ((o.title || '') + ' ' + (o.skills || '')).toLowerCase();\n  return PROFILE_KEYWORDS.some(k => hay.includes(k));\n};\n\n// 6. Przeplatanie (Round-Robin) wyników z różnych źródeł, aby uniknąć dominacji jednego portalu\nlet rocketData = []; try { rocketData = $('HTTP: Fetch RocketJobs').first().json.data || []; } catch (e) {} const rocketResults = []; for (const offer of rocketData) { if (!offer.title || !offer.slug) continue; const offerId = 'rocket_' + offer.slug; if (existingIds.has(offerId)) continue; const rskills = (offer.requiredSkills || []).map(s => s.name).join(', '); rocketResults.push({ id: offerId, title: offer.title, company: offer.companyName || 'Unknown', url: 'https://rocketjobs.pl/oferta-pracy/' + offer.slug, location: (offer.workplaceType || '') + (offer.city ? ', ' + offer.city : ''), skills: rskills }); } let remoteokData = []; try { let _r = $('HTTP: Fetch RemoteOK').first().json; remoteokData = Array.isArray(_r) ? _r : $('HTTP: Fetch RemoteOK').all().map(i => i.json); } catch (e) {} if (!Array.isArray(remoteokData)) remoteokData = []; const remoteokResults = []; for (const offer of remoteokData) { if (!offer || !offer.id || !offer.position) continue; const offerId = 'remoteok_' + offer.id; if (existingIds.has(offerId)) continue; remoteokResults.push({ id: offerId, title: offer.position, company: offer.company || 'Unknown', url: offer.url || offer.apply_url || 'https://remoteok.com', location: 'Remote' + (offer.location ? ', ' + offer.location : ''), skills: (offer.tags || []).join(', ') }); } const stripPl = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\u0142/g, 'l'); const CITY_KEYWORDS = ['katowice','sosnowiec','gliwice','bedzin','dabrowa','zabrze','krakow','cracow']; const REMOTE_KEYWORDS = ['remote','zdaln','praca zdalna']; const OTHER_CITIES = ['warszawa','warsaw','wroclaw','poznan','gdansk','gdynia','sopot','lodz','szczecin','lublin','bydgoszcz','torun','rzeszow','bialystok','kielce','olsztyn','opole','gorzow','zielona gora','radom','czestochowa','plock','walbrzych','elblag','tarnow','koszalin','kalisz','legnica','slupsk']; const FOREIGN_KEYWORDS = ['india','bangalore','mumbai','delhi','gurugram','chennai','pune','hyderabad','usa','united states','us only','us-only','uk','united kingdom','germany','deutschland','berlin','spain','madrid','barcelona','portugal','lisbon','france','paris','netherlands','amsterdam','canada','toronto','brazil','ukraine','ukraina','romania','bulgaria','emea','apac','latam','worldwide','anywhere']; const matchesLocation = (o) => { const hay = stripPl((o.title||'') + ' ' + (o.location||'')); if (FOREIGN_KEYWORDS.some(k => hay.includes(k))) return false; if (REMOTE_KEYWORDS.some(k => hay.includes(k))) return true; if (CITY_KEYWORDS.some(k => hay.includes(k))) return true; if (OTHER_CITIES.some(k => hay.includes(k))) return false; return true; }; const lists = [pracujResults.filter(matchesProfile).filter(matchesLocation), usemeResults.filter(matchesLocation), linkedinResults.filter(matchesProfile).filter(matchesLocation), jjitResults.filter(matchesProfile).filter(matchesLocation), nfjResults.filter(matchesProfile).filter(matchesLocation), rocketResults.filter(matchesProfile).filter(matchesLocation), remoteokResults.filter(matchesProfile).filter(matchesLocation)];\nconst results = [];\nconst maxLen = Math.max(0, ...lists.map(l => l.length));\n\nfor (let i = 0; i < maxLen; i++) {\n  for (const list of lists) {\n    if (i < list.length) {\n      results.push(list[i]);\n    }\n  }\n}\n\n// Limit ofert na uruchomienie (zabezpieczenie przed limitami API Gemini). Reguluj tutaj.\nconst MAX_OFFERS = 20;\nconst norm = (x) => (x||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').trim(); const ckey = (o) => norm(o.title) + '|' + norm(o.company); const seenContent = new Set(existingRows.map(r => ckey(r.json))); const dedupResults = []; for (const o of results) { const k = ckey(o); if (!k || k === '|') { dedupResults.push(o); continue; } if (seenContent.has(k)) continue; seenContent.add(k); dedupResults.push(o); } return dedupResults.slice(0, MAX_OFFERS).map(item => ({ json: item }));"
+      },
+      "id": "b8f141cd-1414-42b4-ae4f-c84311e51ae9",
+      "name": "JS: Merge & Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nofluffjobs.com/api/search/posting?salaryCurrency=PLN&salaryPeriod=month&region=pl",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/infiniteSearch+json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "rawSearch",
+              "value": "python junior"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aa7787d6-1075-4f48-80ac-3707a8319fc6",
+      "name": "HTTP: Fetch NoFluffJobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -592,
+        656
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://justjoin.it/api/candidate-api/offers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "0"
+            },
+            {
+              "name": "itemsCount",
+              "value": "100"
+            },
+            {
+              "name": "orderBy",
+              "value": "descending"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "80960620-a9fb-4bcf-87a4-61ff89430f9f",
+      "name": "HTTP: Fetch JustJoinIT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -752,
+        656
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "interval": 15,
+        "unit": "minutes"
+      },
+      "id": "63b77d60-3700-41e2-8ec2-e1955ccfa2e0",
+      "name": "Interval Trigger",
+      "type": "n8n-nodes-base.interval",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/cv.pdf",
+        "options": {}
+      },
+      "id": "8fac9618-6e7e-4707-9527-7f1b8b8585ab",
+      "name": "Read CV File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        464,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://useme.com/pl/jobs/category/programowanie-i-it,35/?order_by=published_on",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a7e8ebd-d10b-4334-9e46-3a821e28cf18",
+      "name": "HTTP: Fetch Useme IT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -256,
+        432
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://useme.com/pl/jobs/category/serwisy-internetowe,34/?order_by=published_on",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f83942aa-69c2-4f25-833a-76749cd7d416",
+      "name": "HTTP: Fetch Useme Web",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        16,
+        432
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct",
+        "options": {
+          "temperature": 0.2,
+          "numCtx": 4096
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        1264
+      ],
+      "id": "f304f39d-5387-47ef-a055-5b4f821eb1fd",
+      "name": "Ollama Model (Matcher)",
+      "credentials": {
+        "ollamaApi": {
+          "id": "75zDTPNiVuxtdB7D",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://rocketjobs.pl/api/candidate-api/offers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "0"
+            },
+            {
+              "name": "itemsCount",
+              "value": "100"
+            },
+            {
+              "name": "orderBy",
+              "value": "descending"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aaaa0001-0000-4000-8000-000000000001",
+      "name": "HTTP: Fetch RocketJobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -1168,
+        420
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://remoteok.com/api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bbbb0002-0000-4000-8000-000000000002",
+      "name": "HTTP: Fetch RemoteOK",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -1168,
+        880
+      ],
+      "settings": {
+        "executeOnce": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM jobs WHERE created_at < datetime('now', '-30 days');",
+        "options": {}
+      },
+      "type": "n8n-nodes-sqlite3.sqliteNode",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        900
+      ],
+      "id": "cccc0003-0000-4000-8000-000000000003",
+      "name": "SQLite: Cleanup Old",
+      "credentials": {
+        "sqliteCredentialsApi": {
+          "id": "lhyE2TIrdn35p6Ug",
+          "name": "SQLite Database account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gemini: Matcher1": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini Match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch Useme IT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch PracujPL": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini Match": {
+      "main": [
+        [
+          {
+            "node": "score>=50",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQLite: Get Jobs": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch RocketJobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score>=50": {
+      "main": [
+        [
+          {
+            "node": "Read CV File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "SQLite: Cleanup Old",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Send CV": {
+      "main": [
+        [
+          {
+            "node": "SQLite: Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JS: Merge & Normalize": {
+      "main": [
+        [
+          {
+            "node": "Gemini: Matcher1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch NoFluffJobs": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch PracujPL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch JustJoinIT": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch NoFluffJobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interval Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CV File": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Send CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Useme IT": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch Useme Web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Useme Web": {
+      "main": [
+        [
+          {
+            "node": "JS: Merge & Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model (Matcher)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini: Matcher1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch RocketJobs": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch RemoteOK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch RemoteOK": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Fetch JustJoinIT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQLite: Cleanup Old": {
+      "main": [
+        [
+          {
+            "node": "SQLite: Get Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "651c850f-b8d0-4c4b-8e15-1a1d0829689c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ff33a99a2766979ae8704ce9fdb3b7fbe01b3c4fc253d921ed68d04d9cf28a0"
+  },
+  "nodeGroups": [],
+  "id": "nFmgASJa4PcQGHsu",
+  "tags": []
 }
