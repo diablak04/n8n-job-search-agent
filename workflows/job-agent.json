@@ -159,9 +159,18 @@
                 "type": "number",
                 "operation": "gte"
               }
+            },
+            {
+              "id": "useme-bypass-0001",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "useme_",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
             }
           ],
-          "combinator": "and"
+          "combinator": "or"
         },
         "options": {}
       },
