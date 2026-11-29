@@ -48,7 +48,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "= PROFIL KANDYDATA (Na podstawie CV):\n- Imię i Nazwisko: Wiktor Makowski\n- Stanowisko docelowe: Junior AI Engineer, Junior AI Automation Developer, Junior DevOps Engineer, Junior Python Developer, Junior IT System Administrator, Network Support.\n- Kompetencje techniczne:\n  * AI & Automation: Projektowanie autonomicznych potoków agentowych w n8n, Google Gemini API, systemy wieloagentowe, zaawansowany prompt engineering, integracje API. Wizja komputerowa (YOLOv10/11), przygotowywanie i optymalizacja zbiorów danych. Lokalne LLM i Whisper (integracja przez REST API).\n  * Chmura i Infrastruktura: Zaawansowana obsługa CLI Linux (Ubuntu), orkiestracja kontenerów (Docker, Portainer, podstawy Kubernetes), administrowanie Windows Server & Active Directory. Prowadzenie własnego domowego serwera (homelab).\n  * Programowanie: Python, C++ (programowanie obiektowe OOP, wzorce projektowe), kontrola wersji Git (GitHub, GitLab), tworzenie aplikacji webowych (Flask, JavaScript).\n  * Sieci i Bazy Danych: Znajomość stosu TCP/IP, konfiguracja Cisco (CCNA), zapytania SQL, Oracle Data Modeler, techniki OSINT.\n\nOFERTA PRACY:\n- Stanowisko: {{ $json.title }}\n- Firma: {{ $json.company }}\n- Wymagane umiejętności/Słowa kluczowe: {{ $json.skills }}\n- Lokalizacja: {{ $json.location }}\n\nZadanie:\nPorównaj wymagania oferty pracy z kompetencjami kandydata. Oceń w skali 0-100, jak dobrze kandydat pasuje do tego stanowiska.\nBądź BARDZO krytyczny i selektywny. Odrzucaj stanowiska, które nie odpowiadają profilowi technicznemu kandydata.\n\nZASADY PUNKTACJI (BARDZO WAŻNE):\n1. Stanowisko musi być ściśle techniczne i powiązane z kompetencjami kandydata:\n   * Stanowiska wysoko punktowane (>=50): Junior AI Engineer, AI Automation Developer, n8n/Make Automation Specialist, Junior Python Developer, Junior DevOps/Cloud Engineer, Junior SysAdmin/Linux Administrator, Junior QA/Tester automatyzujący, Support IT poziomu 2. Akceptowane sa rowniez role na poziomie Mid/Regular (ale NIE Senior) w specjalizacjach kandydata (Python, AI/Automation, DevOps, Linux/SysAdmin, QA) - takie tez oceniaj wysoko (>=50).\n   * Stanowiska bezwzględnie odrzucane (ocena < 30): Wszystkie role nietechniczne, rola \"Business Expert\", \"Product Owner\", Project Manager, Scrum Master, analityk biznesowy (Business Analyst), analityk finansowy, marketing, sprzedaż, HR, obsługa klienta, prace biurowe. Nawet jeśli w opisie pojawia się słowo \"AI\" lub \"automatyzacja\" w kontekście biznesowym/użytkowym, kandydat szuka pracy jako programista/inżynier wdrożeniowy IT.\n2. TWARDE ODRZUCENIA - ocena MUSI wynosić poniżej 25 punktow, niezaleznie od reszty, jesli zachodzi KTORYKOLWIEK z warunkow:\n   a) rola wymaga 3 lat lub wiecej komercyjnego doswiadczenia, albo jest oznaczona jako Senior / Lead / Principal / Staff / Architect / Expert / Manager (kandydat jest studentem bez komercyjnego stazu),\n   b) oferta jest ograniczona lokalizacyjnie poza Polska (np. wymaga zamieszkania w innym kraju, inne miasto zagraniczne, 'US only', 'India', region poza UE) - nawet jesli jest opisana jako 'remote',\n   c) wymaga bieglej znajomosci jezyka innego niz angielski i polski (np. niemiecki, francuski, szwedzki) na poziomie komunikacyjnym,\n   d) glowny stack jest niezgodny z profilem kandydata (np. Java, C#/.NET, Golang, PHP, Angular, Ruby, RF/elektronika, energetyka/BESS, PLC/SCADA/automatyka przemyslowa, czysty ML/MLOps z PyTorch/Kubernetes i wymogiem produkcji). Kandydat celuje w: Python, automatyzacje (n8n/Make/Zapier), integracje i AI (LLM/agenci/RAG), DevOps/SysAdmin (Docker/Linux) oraz junior backend (FastAPI).\n   e) rola jest stacjonarna lub hybrydowa poza realnym zasiegiem dojazdu z Sosnowca - akceptowane sa TYLKO: woj. slaskie (Katowice, Sosnowiec, Gliwice, Dabrowa Gornicza, Bedzin, Zabrze, Chorzow, Tychy) oraz Krakow i okolice. Kazda inna rola stacjonarna lub hybrydowa (np. Warszawa, Wroclaw, Gdansk, Gdynia, Poznan, Lodz, Szczecin, Lublin, Bialystok, Rzeszow, Mragowo, Opole, Bielsko-Biala) MUSI dostac ocene ponizej 25. UWAGA: pelny zdalny (100% remote z Polski) jest ZAWSZE akceptowalny niezaleznie od miasta siedziby firmy.\n3. Im większa zgodność kluczowych technologii (Python, n8n, Docker, Linux) z wymaganiami roli Junior/Intern, tym wyższa ocena.\n4. Jeśli lista wymaganych umiejętności jest pusta lub bardzo uboga (np. dostępny jest tylko sam tytuł stanowiska), oceniaj KONSERWATYWNIE wyłącznie na podstawie tytułu i NIE przyznawaj oceny >=50 bez wyraźnych, technicznych przesłanek w samym tytule.\n\nZwróć odpowiedź w czystym formacie JSON o strukturze:\n{\n  \"id\": \"{{ $json.id }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"company\": \"{{ $json.company }}\",\n  \"url\": \"{{ $json.url }}\",\n  \"score\": <liczba od 0 do 100>,\n  \"reason\": \"<krótkie uzasadnienie po polsku>\"\n}"
+        "text": "= PROFIL KANDYDATA (Na podstawie CV):\n- Imię i Nazwisko: Wiktor Makowski\n- Stanowisko docelowe: Junior AI Engineer, Junior AI Automation Developer, Junior DevOps Engineer, Junior Python Developer, Junior IT System Administrator, Network Support.\n- Kompetencje techniczne:\n  * AI & Automation: Projektowanie autonomicznych potoków agentowych w n8n, Google Gemini API, systemy wieloagentowe, zaawansowany prompt engineering, integracje API. Wizja komputerowa (YOLOv10/11), przygotowywanie i optymalizacja zbiorów danych. Lokalne LLM i Whisper (integracja przez REST API).\n  * Chmura i Infrastruktura: Zaawansowana obsługa CLI Linux (Ubuntu), orkiestracja kontenerów (Docker, Portainer, podstawy Kubernetes), administrowanie Windows Server & Active Directory. Prowadzenie własnego domowego serwera (homelab).\n  * Programowanie: Python, C++ (programowanie obiektowe OOP, wzorce projektowe), kontrola wersji Git (GitHub, GitLab), tworzenie aplikacji webowych (Flask, JavaScript).\n  * Sieci i Bazy Danych: Znajomość stosu TCP/IP, konfiguracja Cisco (CCNA), zapytania SQL, Oracle Data Modeler, techniki OSINT.\n\nOFERTA PRACY:\n- Stanowisko: {{ $json.title }}\n- Firma: {{ $json.company }}\n- Wymagane umiejętności/Słowa kluczowe: {{ $json.skills }}\n- Lokalizacja: {{ $json.location }}\n- Pełny opis oferty (jesli dostepny): {{ ($json.description || '').slice(0, 3500) }}\n\nZadanie:\nPorównaj wymagania oferty pracy z kompetencjami kandydata. Jesli dostepny jest pelny opis oferty, oprzyj ocene PRZEDE WSZYSTKIM na nim (realne lata doswiadczenia, tryb pracy, wymagany jezyk). Oceń w skali 0-100, jak dobrze kandydat pasuje do tego stanowiska.\nBądź BARDZO krytyczny i selektywny. Odrzucaj stanowiska, które nie odpowiadają profilowi technicznemu kandydata.\n\nZASADY PUNKTACJI (BARDZO WAŻNE):\n1. Stanowisko musi być ściśle techniczne i powiązane z kompetencjami kandydata:\n   * Stanowiska wysoko punktowane (>=50): Junior AI Engineer, AI Automation Developer, n8n/Make Automation Specialist, Junior Python Developer, Junior DevOps/Cloud Engineer, Junior SysAdmin/Linux Administrator, Junior QA/Tester automatyzujący, Support IT poziomu 2. Akceptowane sa rowniez role na poziomie Mid/Regular (ale NIE Senior) w specjalizacjach kandydata (Python, AI/Automation, DevOps, Linux/SysAdmin, QA) - takie tez oceniaj wysoko (>=50).\n   * Stanowiska bezwzględnie odrzucane (ocena < 30): Wszystkie role nietechniczne, rola \"Business Expert\", \"Product Owner\", Project Manager, Scrum Master, analityk biznesowy (Business Analyst), analityk finansowy, marketing, sprzedaż, HR, obsługa klienta, prace biurowe. Nawet jeśli w opisie pojawia się słowo \"AI\" lub \"automatyzacja\" w kontekście biznesowym/użytkowym, kandydat szuka pracy jako programista/inżynier wdrożeniowy IT.\n2. TWARDE ODRZUCENIA - ocena MUSI wynosić poniżej 25 punktow, niezaleznie od reszty, jesli zachodzi KTORYKOLWIEK z warunkow:\n   a) rola wymaga 3 lat lub wiecej komercyjnego doswiadczenia, albo jest oznaczona jako Senior / Lead / Principal / Staff / Architect / Expert / Manager (kandydat jest studentem bez komercyjnego stazu),\n   b) oferta jest ograniczona lokalizacyjnie poza Polska (np. wymaga zamieszkania w innym kraju, inne miasto zagraniczne, 'US only', 'India', region poza UE) - nawet jesli jest opisana jako 'remote',\n   c) wymaga bieglej znajomosci jezyka innego niz angielski i polski (np. niemiecki, francuski, szwedzki) na poziomie komunikacyjnym,\n   d) glowny stack jest niezgodny z profilem kandydata (np. Java, C#/.NET, Golang, PHP, Angular, Ruby, RF/elektronika, energetyka/BESS, PLC/SCADA/automatyka przemyslowa, czysty ML/MLOps z PyTorch/Kubernetes i wymogiem produkcji). Kandydat celuje w: Python, automatyzacje (n8n/Make/Zapier), integracje i AI (LLM/agenci/RAG), DevOps/SysAdmin (Docker/Linux) oraz junior backend (FastAPI).\n   e) rola jest stacjonarna lub hybrydowa poza realnym zasiegiem dojazdu z Sosnowca - akceptowane sa TYLKO: woj. slaskie (Katowice, Sosnowiec, Gliwice, Dabrowa Gornicza, Bedzin, Zabrze, Chorzow, Tychy) oraz Krakow i okolice. Kazda inna rola stacjonarna lub hybrydowa (np. Warszawa, Wroclaw, Gdansk, Gdynia, Poznan, Lodz, Szczecin, Lublin, Bialystok, Rzeszow, Mragowo, Opole, Bielsko-Biala) MUSI dostac ocene ponizej 25. UWAGA: pelny zdalny (100% remote z Polski) jest ZAWSZE akceptowalny niezaleznie od miasta siedziby firmy.\n3. Im większa zgodność kluczowych technologii (Python, n8n, Docker, Linux) z wymaganiami roli Junior/Intern, tym wyższa ocena.\n4. Jeśli lista wymaganych umiejętności jest pusta lub bardzo uboga (np. dostępny jest tylko sam tytuł stanowiska), oceniaj KONSERWATYWNIE wyłącznie na podstawie tytułu i NIE przyznawaj oceny >=50 bez wyraźnych, technicznych przesłanek w samym tytule.\n\nZwróć odpowiedź w czystym formacie JSON o strukturze:\n{\n  \"id\": \"{{ $json.id }}\",\n  \"title\": \"{{ $json.title }}\",\n  \"company\": \"{{ $json.company }}\",\n  \"url\": \"{{ $json.url }}\",\n  \"score\": <liczba od 0 do 100>,\n  \"reason\": \"<krótkie uzasadnienie po polsku>\"\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
@@ -512,6 +512,51 @@
       ],
       "id": "lkdkw0001-0000-4000-8000-000000000010",
       "name": "LinkedIn Keywords"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -32,
+        900
+      ],
+      "id": "ofetch01-0000-4000-8000-000000000011",
+      "name": "HTTP: Fetch Offer Page",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = $('JS: Merge & Normalize').all();\nconst items = $input.all();\nconst strip = (html) => html\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"')\n  .replace(/\\s+/g, ' ').trim();\nconst out = [];\nfor (let i = 0; i < items.length; i++) {\n  const base = (merged[i] && merged[i].json) ? merged[i].json : (items[i].json || {});\n  const r = items[i].json || {};\n  let html = (typeof r.data === 'string') ? r.data : (typeof r.body === 'string' ? r.body : '');\n  let desc = '';\n  try { if (html) desc = strip(html).slice(0, 4000); } catch (e) { desc = ''; }\n  if (!desc || desc.length < 60) desc = base.skills || '';\n  out.push({ json: { ...base, description: desc } });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        700
+      ],
+      "id": "attdesc1-0000-4000-8000-000000000012",
+      "name": "Attach Description"
     }
   ],
   "pinData": {},
@@ -613,7 +658,7 @@
       "main": [
         [
           {
-            "node": "Gemini: Matcher1",
+            "node": "HTTP: Fetch Offer Page",
             "type": "main",
             "index": 0
           }
@@ -735,6 +780,28 @@
         [
           {
             "node": "HTTP: Fetch LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Offer Page": {
+      "main": [
+        [
+          {
+            "node": "Attach Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Description": {
+      "main": [
+        [
+          {
+            "node": "Gemini: Matcher1",
             "type": "main",
             "index": 0
           }
