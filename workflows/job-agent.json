@@ -354,10 +354,30 @@
             {
               "name": "User-Agent",
               "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "pl-PL,pl;q=0.9,en;q=0.8"
+            },
+            {
+              "name": "Referer",
+              "value": "https://useme.com/pl/jobs/"
             }
           ]
         },
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 20000
+        }
       },
       "id": "7a7e8ebd-d10b-4334-9e46-3a821e28cf18",
       "name": "HTTP: Fetch Useme IT",
@@ -381,10 +401,30 @@
             {
               "name": "User-Agent",
               "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "pl-PL,pl;q=0.9,en;q=0.8"
+            },
+            {
+              "name": "Referer",
+              "value": "https://useme.com/pl/jobs/"
             }
           ]
         },
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 20000
+        }
       },
       "id": "f83942aa-69c2-4f25-833a-76749cd7d416",
       "name": "HTTP: Fetch Useme Web",
